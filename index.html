@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="bienes-personales login-page">
+
+<div class="login-panel">
+    <div id="aviso-login" style="display:none;padding:10px 12px;border-radius:10px;font-weight:bold;font-size:14px;text-align:center;margin-bottom:14px;"></div>
+    <form action="login.php" method="POST">
+        <h2>Ingresar usuario</h2>
+
+        <label class="login-field">
+            <span>MAIL</span>
+            <input type="email" name="email" placeholder="Ingrese su mail" required>
+        </label>
+        <label class="login-field">
+            <span>CONTRASEÑA</span>
+            <input type="password" name="password" placeholder="Ingrese su contraseña" required>
+        </label>
+
+        <button class="bienes-enviar login-submit" type="submit">INGRESAR</button>
+
+        <a href="recuperar_contrasena.html" class="login-link">Olvidé mi contraseña</a>
+
+        <a href="crear_cuenta.html" class="login-link login-register">Crear cuenta</a>
+    </form>
+</div>
+
+<div class="social-links">
+    <a class="social-link" href="https://web.whatsapp.com" target="_blank" rel="noopener" aria-label="WhatsApp"><img src="img/whatsapp.svg" alt="WhatsApp"></a>
+    <a class="social-link" href="https://www.instagram.com" target="_blank" rel="noopener" aria-label="Instagram"><img src="img/instagram.svg" alt="Instagram"></a>
+</div>
+
+<script>
+    (function () {
+        var p = new URLSearchParams(location.search);
+        var mail = p.get('mail') || '';
+        var mensajes = {
+            registro_ok:       ['ok',  'Cuenta creada. Te enviamos un correo para confirmarla: abrí el enlace y después iniciá sesión.'],
+            registro_sin_mail: ['err', 'Tu cuenta fue creada, pero no pudimos enviar el correo de confirmación.'],
+            chat:              ['ok',  'Iniciá sesión para hablar con un asesor por chat.'],
+            mail_ok:           ['ok',  '¡Correo confirmado! Ya podés iniciar sesión.'],
+            password_ok:       ['ok',  'Contraseña actualizada. Iniciá sesión con la nueva.'],
+            reenviado:         ['ok',  'Si la cuenta existe y falta confirmarla, te reenviamos el correo de confirmación.']
+        };
+        var errores = {
+            credenciales: 'Usuario o contraseña incorrectos.',
+            inactivo:     'Tu cuenta está inactiva. Comunicate con la aseguradora.',
+            sinconfirmar: 'Tenés que confirmar tu correo antes de ingresar.',
+            token:        'El enlace no es válido o ya venció.'
+        };
+        var m = mensajes[p.get('msg')];
+        var e = errores[p.get('error')];
+        if (!m && !e) return;
+
+        var caja = document.getElementById('aviso-login');
+        var ok = !!m && m[0] === 'ok';
+        caja.textContent = m ? m[1] : e;
+        caja.style.background = ok ? '#dff5e1' : '#ffe0e0';
+        caja.style.color = ok ? '#1b6e2d' : '#a11';
+        caja.style.display = 'block';
+
+        if ((p.get('error') === 'sinconfirmar' || p.get('msg') === 'registro_sin_mail') && mail) {
+            var enlace = document.createElement('a');
+            enlace.href = 'reenviar_confirmacion.php?mail=' + encodeURIComponent(mail);
+            enlace.textContent = ' Reenviar correo de confirmación';
+            enlace.style.color = 'inherit';
+            enlace.style.textDecoration = 'underline';
+            caja.appendChild(enlace);
+        }
+    })();
+</script>
+<script src="ver_clave.js"></script>
+<script src="scrips.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crear cuenta</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="bienes-personales login-page">
+
+<div class="header-top-n">
+    <a href="index.html" class="btn-volver-n">VOLVER</a>
+</div>
+
+<div class="login-panel">
+    <form action="registro.php" method="POST">
+        <h2>Crear cuenta</h2>
+
+        <input class="pastilla-blanca" type="text" name="nombre" placeholder="Nombre" maxlength="100" pattern="[A-Za-zÁÉÍÓÚÜáéíóúüÑñ' \-]+" title="Solo letras y espacios" autocomplete="given-name" required>
+        <input class="pastilla-blanca" type="text" name="apellido" placeholder="Apellido" maxlength="100" pattern="[A-Za-zÁÉÍÓÚÜáéíóúüÑñ' \-]+" title="Solo letras y espacios" autocomplete="family-name" required>
+        <input class="pastilla-blanca" type="text" name="dni" id="dni" placeholder="DNI (solo números)" inputmode="numeric" maxlength="8" pattern="[0-9]{7,8}" title="7 u 8 números" required>
+        <label style="display:block;color:#fff;font-size:12px;margin:8px 0 0 10px;" for="fecha_nacimiento">Fecha de nacimiento (tenés que ser mayor de 18 años)</label>
+        <input class="pastilla-blanca" type="date" name="fecha_nacimiento" id="fecha_nacimiento" required>
+        <select class="pastilla-blanca" name="nacionalidad" id="nacionalidad" required style="text-align-last:center;">
+            <option value="" disabled selected>Nacionalidad</option>
+        </select>
+        <input class="pastilla-blanca" type="text" name="direccion" placeholder="Dirección (calle y número)" maxlength="255" autocomplete="street-address" required>
+        <input class="pastilla-blanca" type="text" name="celular" id="celular" placeholder="Celular (solo números)" inputmode="numeric" maxlength="15" pattern="[0-9]{8,15}" title="Entre 8 y 15 números" required>
+        <input class="pastilla-blanca" type="text" name="localidad" list="lista-localidades" placeholder="Localidad o barrio" autocomplete="off" maxlength="100" required>
+        <datalist id="lista-localidades"></datalist>
+        <input class="pastilla-blanca" type="email" name="email" placeholder="Correo electrónico" autocomplete="email" required>
+        <input class="pastilla-blanca" type="password" name="password" placeholder="Contraseña (mínimo 6 caracteres)" autocomplete="new-password" required>
+        <input class="pastilla-blanca" type="password" name="confirmar" placeholder="Confirmar contraseña" autocomplete="new-password" required>
+
+        <button class="btn-pastilla" type="submit">Registrarme</button>
+
+        <a href="index.html" class="texto-link-n">Ya tengo cuenta</a>
+    </form>
+</div>
+
+<div class="social-links">
+    <a class="social-link" href="chat_cliente.php" title="Chat con un asesor" aria-label="Chat con un asesor"><img src="img/chat.svg" alt="Chat"></a>
+    <a class="social-link" href="https://web.whatsapp.com" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp"><img src="img/whatsapp.svg" alt="WhatsApp"></a>
+    <a class="social-link" href="https://www.instagram.com" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram"><img src="img/instagram.svg" alt="Instagram"></a>
+</div>
+
+<script src="ver_clave.js"></script>
+<script src="scrips.js"></script>
+<script>
+    // DNI y celular: solo se pueden escribir números (ni puntos, ni letras, ni símbolos)
+    ['dni', 'celular'].forEach(function (id) {
+        var campo = document.getElementById(id);
+        campo.addEventListener('input', function () { this.value = this.value.replace(/[^0-9]/g, ''); });
+        campo.addEventListener('keydown', function (e) {
+            if (e.key.length === 1 && !/[0-9]/.test(e.key) && !e.ctrlKey && !e.metaKey) e.preventDefault();
+        });
+    });
+    var limite = new Date();
+    limite.setFullYear(limite.getFullYear() - 18);
+    var maxNac = limite.toISOString().split('T')[0];
+    var campoNac = document.getElementById('fecha_nacimiento');
+    campoNac.max = maxNac;
+    campoNac.closest('form').addEventListener('submit', function (e) {
+        if (campoNac.value && campoNac.value > maxNac) {
+            e.preventDefault();
+            alert('Tenés que ser mayor de 18 años para crear una cuenta.');
+        }
+    });
+    fetch('nacionalidades.php')
+        .then(function (r) { return r.json(); })
+        .then(function (lista) {
+            var sel = document.getElementById('nacionalidad');
+            lista.forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o); });
+        });
+    fetch('localidades.php')
+        .then(function (r) { return r.json(); })
+        .then(function (lista) {
+            var dl = document.getElementById('lista-localidades');
+            lista.forEach(function (n) {
+                var op = document.createElement('option');
+                op.value = n;
+                dl.appendChild(op);
+            });
+        })
+        .catch(function () { /* sin sugerencias: se puede escribir igual */ });
+</script>
+
+</body>
+</html>
